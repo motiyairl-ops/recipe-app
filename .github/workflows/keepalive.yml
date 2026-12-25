@@ -42,3 +42,15 @@ jobs:
             echo "צפוי היה סטטוס 200 מקריאה ל-keep_alive(). ודאו שהפונקציה וההרשאות קיימות (supabase-keepalive-function.sql)."
             exit 1
           fi
+  # GitHub מכבה workflows מתוזמנים אחרי 60 יום בלי פעילות בריפו.
+  # ה-job הזה מחדש את ההפעלה של ה-workflow בכל ריצה, כדי שזה לא יקרה.
+  # הוא נפרד מ-ping, ולכן רץ גם אם הפנייה ל-Supabase נכשלה.
+  keep-workflow-enabled:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/keepalive.yml/enable"
